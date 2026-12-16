@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>압력 연구소 - 기체의 부피 변화 실험</title>
+<meta name="claude:search" content="초등 4학년 과학 '압력에 따른 기체의 부피 변화' 실험 시뮬레이션 게임. 주사기 속 고무풍선, 스포이트, 짐 볼, 비행기 공기베개 실험실에서 미션을 수행하고 관찰 기록을 한다. 풍선 크기 맞추기, 부피 판정 스피드, 거꾸로 압력 탐정, 짝 맞추기 미니게임과 최종 평가·인증서가 있다.">
+<style>
+:root{--navy:#1B1F4B;--navy2:#2B2F6B;--pink:#FF4F7B;--cyan:#29B6F6;--yellow:#FFD54F;--teal:#26A69A;--violet:#7E57C2;--orange:#FF8F00;--light:#F1F4FF;--ok:#2ecc71;--bad:#ff5252}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--navy);color:var(--navy);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;border:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--navy);color:#fff}
+header .logo{font-weight:900;font-size:22px;letter-spacing:-.5px;white-space:nowrap}
+header .logo b{color:var(--yellow)}
+header .sp{flex:1}
+.chip{background:var(--navy2);border-radius:999px;padding:8px 14px;font-weight:800;font-size:18px;white-space:nowrap}
+.hbtn{background:var(--navy2);color:#fff;border-radius:14px;height:46px;min-width:46px;padding:0 14px;font-size:18px;font-weight:800}
+main{flex:1;position:relative;overflow:hidden;background:var(--light)}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:18px;display:none;-webkit-overflow-scrolling:touch}
+.screen.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h2{margin:0 0 6px;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.5px}
+.lead{font-size:clamp(16px,2vw,20px);color:#4a4f7a;margin:0 0 14px}
+/* 홈 */
+#home{background:radial-gradient(circle at 20% 10%,#3b3f8f 0,#1B1F4B 60%);color:#fff}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,5vw,56px);margin:0;line-height:1.1}
+.hero h1 b{color:var(--yellow)}
+.hero p{font-size:clamp(16px,2vw,21px);color:#C5CAE9;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:#fff;color:var(--navy);border-radius:22px;padding:16px;text-align:left;position:relative;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .15s;min-height:170px;display:flex;flex-direction:column}
+.card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.card .ic{font-size:44px;line-height:1}
+.card .t{font-size:21px;font-weight:900;margin-top:6px}
+.card .d{font-size:15px;color:#5a5f8a;margin-top:4px;flex:1}
+.card .st{font-size:20px;margin-top:6px;letter-spacing:2px}
+.card .badge{position:absolute;right:12px;top:12px;font-size:13px;font-weight:900;color:#fff;border-radius:999px;padding:3px 10px}
+.sec{font-size:20px;font-weight:900;color:var(--yellow);margin:20px 0 10px}
+/* 공통 */
+.panel{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 18px rgba(27,31,75,.08)}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+.stage{background:linear-gradient(#fff,#eef3ff);border-radius:22px;position:relative;overflow:hidden;touch-action:none}
+.stage svg{display:block;width:100%;height:auto}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big{font-size:20px;font-weight:900;color:#fff;border-radius:18px;padding:14px 20px;box-shadow:0 5px 0 rgba(0,0,0,.2);min-height:58px}
+.big:active,.big.down{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.big:disabled{opacity:.35}
+.pink{background:var(--pink)}.cyan{background:var(--cyan)}.violet{background:var(--violet)}.teal{background:var(--teal)}.orange{background:var(--orange)}.navy{background:var(--navy)}.grey{background:#9aa0c8}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;margin-bottom:6px;font-size:17px;background:#f6f7ff;color:#8a8fb5}
+.steps li .n{flex:none;width:30px;height:30px;border-radius:50%;background:#c5cae9;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.steps li.now{background:#fff3c4;color:var(--navy);font-weight:800;box-shadow:inset 0 0 0 3px var(--yellow)}
+.steps li.now .n{background:var(--orange)}
+.steps li.done{color:var(--navy)}.steps li.done .n{background:var(--ok)}
+.gauge{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bar{flex:1;height:22px;background:#e3e7fb;border-radius:999px;overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .1s}
+.lbl{font-weight:900;font-size:17px;min-width:92px}
+.rec{margin-top:12px;padding:14px;border-radius:18px;background:#f6f7ff}
+.rec .q{font-size:18px;font-weight:800;margin-bottom:8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{background:#fff;border:3px solid #c5cae9;border-radius:14px;padding:10px 16px;font-size:18px;font-weight:800;color:var(--navy)}
+.opt.ok{border-color:var(--ok);background:#e8fbef}.opt.no{border-color:var(--bad);background:#ffecec;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) scale(.8);background:var(--navy);color:#fff;padding:14px 24px;border-radius:18px;font-size:21px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:50;text-align:center;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+.modal{position:fixed;inset:0;background:rgba(15,18,50,.7);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:28px;padding:26px;max-width:560px;width:100%;text-align:center;animation:pop .35s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.mbox .em{font-size:64px}.mbox h3{font-size:28px;margin:6px 0}.mbox p{font-size:18px;color:#4a4f7a;line-height:1.5}
+.hint{font-size:15px;color:#6a6f9a;margin-top:6px}
+.concept{background:var(--navy);color:#fff;border-radius:18px;padding:14px 16px;font-size:18px;font-weight:800;line-height:1.5;margin-top:12px}
+.concept b{color:var(--yellow)}
+/* 게임 공통 */
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hud .chip{background:var(--navy);color:#fff}
+.qcard{background:#fff;border-radius:24px;padding:20px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.qcard .pic{height:170px;display:flex;align-items:center;justify-content:center}
+.qcard .pic svg{max-height:170px;max-width:100%}
+.qcard .txt{font-size:clamp(20px,2.6vw,28px);font-weight:900;margin:10px 0}
+.timer{height:14px;background:#e3e7fb;border-radius:999px;overflow:hidden;margin:10px 0}
+.timer i{display:block;height:100%;background:var(--orange);width:100%}
+.ansrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ansrow .big{font-size:clamp(17px,2.2vw,23px)}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:900px;margin:0 auto}
+.mcard{aspect-ratio:1.25;border-radius:18px;background:var(--violet);color:#fff;font-size:clamp(14px,1.9vw,19px);font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-shadow:0 5px 0 rgba(0,0,0,.2);position:relative}
+.mcard .f{display:none}
+.mcard.open{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 4px var(--violet)}
+.mcard.open .f{display:block}.mcard.open .b{display:none}
+.mcard.done{background:#e8fbef;color:#1b5e20;box-shadow:inset 0 0 0 4px var(--ok)}
+.mcard.done .f{display:block}.mcard.done .b{display:none}
+.mcard .b{font-size:38px}
+.quizopt{display:block;width:100%;text-align:left;margin:8px 0;font-size:clamp(17px,2.1vw,21px)}
+.cert{background:linear-gradient(135deg,#fff8e1,#fff);border:6px double var(--orange);border-radius:24px;padding:24px;text-align:center;max-width:640px;margin:0 auto}
+.cert h3{font-size:34px;margin:4px 0;color:var(--orange)}
+input.nm{font-size:22px;padding:10px 14px;border-radius:14px;border:3px solid #c5cae9;width:220px;text-align:center;font-family:inherit}
+.fly{position:fixed;pointer-events:none;font-size:28px;z-index:70;animation:fly 1s forwards}
+@keyframes fly{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+.wrapmax{max-width:1150px;margin:0 auto}
+.small{font-size:14px;color:#6a6f9a}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="logo">🎈 압력 <b>연구소</b></div>
+ <div class="sp"></div>
+ <div class="chip" id="starChip">⭐ 0</div>
+ <button class="hbtn" id="sndBtn" title="소리">🔊</button>
+ <button class="hbtn" id="homeBtn">🏠 처음</button>
+</header>
+<main>
+
+<!-- 홈 -->
+<section class="screen on" id="home"><div class="wrapmax">
+ <div class="hero">
+  <div style="flex:1;min-width:280px">
+   <h1>압력을 바꾸면<br><b>기체의 부피</b>가 바뀐다?!</h1>
+   <p>과학 74~75쪽 · 실험관찰 44~45쪽<br>연구원이 되어 실험실을 하나씩 정복하고 압력 박사 인증서를 받아요!</p>
+  </div>
+  <div style="width:min(420px,90vw)" id="heroArt"></div>
+ </div>
+ <div class="sec">🧪 실험실 (차례대로 해 보면 좋아요)</div>
+ <div class="grid" id="labGrid"></div>
+ <div class="sec">🎮 미니 게임</div>
+ <div class="grid" id="gameGrid"></div>
+ <div class="sec">🏆 마지막 도전</div>
+ <div class="grid" id="finalGrid"></div>
+ <p class="small" style="color:#9fa5d6;margin-top:18px">별은 이 기기에만 저장돼요. 공부할 문제: 압력에 따라 기체의 부피가 어떻게 달라지는지 관찰하고 설명할 수 있어요.</p>
+</div></section>
+
+<!-- 실험실1 주사기 -->
+<section class="screen" id="lab1"><div class="wrapmax">
+ <h2>🧪 실험실 1 · 주사기 속 고무풍선</h2>
+ <p class="lead">피스톤 손잡이를 손가락으로 끌거나, 아래 버튼을 꾹 누르고 있어 보세요.</p>
+ <div class="lab">
+  <div>
+   <div class="stage" id="syrStage"></div>
+   <div class="gauge"><span class="lbl">압력</span><div class="bar"><i id="pBar"></i></div><span class="lbl" id="pTxt" style="text-align:right">보통</span></div>
+   <div class="gauge"><span class="lbl">풍선 부피</span><div class="bar"><i id="vBar"></i></div><span class="lbl" id="vTxt" style="text-align:right">처음</span></div>
+   <div class="btns">
+    <button class="big pink" id="pushBtn">👇 꾹 누르기 (누르고 있기)</button>
+    <button class="big cyan" id="pullBtn">👆 살살 당기기</button>
+    <button class="big navy" id="capBtn">🔴 마개 막기</button>
+   </div>
+   <p class="hint">버튼에서 손을 떼면 = 피스톤을 누른 손을 뗀 것과 같아요.</p>
+  </div>
+  <div class="panel">
+   <h3 style="margin:0 0 8px;font-size:21px">미션 체크</h3>
+   <ul class="steps" id="lab1Steps"></ul>
+   <div id="lab1Rec"></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- 실험실2 스포이트 -->
+<section class="screen" id="lab2"><div class="wrapmax">
+ <h2>💧 실험실 2 · 스포이트 (창의 맞춤 활동)</h2>
+ <p class="lead">스포이트의 입구를 막고 동그란 부분을 눌러요. 공기 칸이 어떻게 변할까요?</p>
+ <div class="lab">
+  <div>
+   <div class="stage" id="dropStage" style="max-width:330px;margin:0 auto"></div>
+   <div class="gauge"><span class="lbl">공기 부피</span><div class="bar"><i id="dvBar" style="background:var(--cyan)"></i></div></div>
+   <div class="btns">
+    <button class="big teal" id="fillBtn">🚰 물 채우기</button>
+    <button class="big navy" id="plugBtn">☝ 입구 막기</button>
+    <button class="big pink" id="squeezeBtn" disabled>👌 동그란 부분 누르기 (누르고 있기)</button>
+   </div>
+   <p class="hint">⚠ 스포이트로 장난치지 않아요 · 다 쓴 스포이트는 버리지 말고 재활용!</p>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 8px;font-size:21px">미션 체크</h3><ul class="steps" id="lab2Steps"></ul><div id="lab2Rec"></div></div>
+ </div>
+</div></section>
+
+<!-- 실험실3 짐볼 -->
+<section class="screen" id="lab3"><div class="wrapmax">
+ <h2>🟢 실험실 3 · 짐 볼과 운동 기구</h2>
+ <p class="lead">짐 볼이 찌그러진 까닭은 무엇일까요? 누르는 힘을 바꿔 보세요.</p>
+ <div class="lab">
+  <div>
+   <div class="stage" id="ballStage"></div>
+   <div class="gauge"><span class="lbl">누르는 힘</span><input type="range" id="ballRange" min="0" max="100" value="0" style="flex:1;height:40px;accent-color:#FF4F7B"></div>
+   <div class="gauge"><span class="lbl">압력</span><div class="bar"><i id="bpBar" style="background:var(--pink)"></i></div></div>
+   <div class="gauge"><span class="lbl">공기 부피</span><div class="bar"><i id="bvBar" style="background:var(--teal)"></i></div></div>
+   <div class="btns"><button class="big pink" id="stepOn">🦶 두 발로 밟기</button><button class="big cyan" id="stepOff">🙌 두 발 떼기</button></div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 8px;font-size:21px">미션 체크</h3><ul class="steps" id="lab3Steps"></ul><div id="lab3Rec"></div></div>
+ </div>
+</div></section>
+
+<!-- 실험실4 비행기 -->
+<section class="screen" id="lab4"><div class="wrapmax">
+ <h2>✈ 실험실 4 · 하늘 위 공기베개</h2>
+ <p class="lead">비행기 안 압력은 땅보다 하늘에서 더 낮아요. 비행기를 띄워 공기베개와 과자 봉지를 관찰해요.</p>
+ <div class="lab">
+  <div>
+   <div class="stage" id="skyStage"></div>
+   <div class="gauge"><span class="lbl">높이</span><input type="range" id="altRange" min="0" max="100" value="0" style="flex:1;height:40px;accent-color:#29B6F6"><span class="lbl" id="altTxt" style="text-align:right">땅</span></div>
+   <div class="gauge"><span class="lbl">비행기 안 압력</span><div class="bar"><i id="apBar" style="background:var(--violet)"></i></div></div>
+   <div class="btns"><button class="big cyan" id="takeoff">🛫 이륙!</button><button class="big orange" id="landing">🛬 착륙</button></div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 8px;font-size:21px">미션 체크</h3><ul class="steps" id="lab4Steps"></ul><div id="lab4Rec"></div></div>
+ </div>
+</div></section>
+
+<!-- 게임1 풍선 조종사 -->
+<section class="screen" id="g1"><div class="wrapmax">
+ <h2>🎯 미니게임 1 · 풍선 크기 맞추기</h2>
+ <p class="lead">화면(또는 큰 버튼)을 누르고 있으면 피스톤을 눌러요. 떼면 다시 커져요. 풍선을 <b style="color:#26A69A">초록 고리</b> 크기에 맞춰 버티세요!</p>
+ <div class="hud"><span class="chip" id="g1Time">⏱ 40</span><span class="chip" id="g1Score">점수 0</span><span class="chip" id="g1Best">최고 0</span></div>
+ <div class="stage" id="g1Stage" style="max-width:900px;margin:0 auto"></div>
+ <div class="btns" style="justify-content:center"><button class="big pink" id="g1Hold" style="min-width:280px;font-size:24px">👇 꾹! (누르고 있기)</button><button class="big navy" id="g1Start">▶ 시작</button></div>
+</div></section>
+
+<!-- 게임2 판정 -->
+<section class="screen" id="g2"><div class="wrapmax" style="max-width:900px">
+ <h2>⚡ 미니게임 2 · 부피 판정 스피드</h2>
+ <p class="lead">상황을 보고 기체의 부피가 어떻게 될지 6초 안에 판정! 하트 3개가 다 사라지면 끝나요.</p>
+ <div class="hud"><span class="chip" id="g2Life">❤❤❤</span><span class="chip" id="g2Score">점수 0</span><span class="chip" id="g2Combo">콤보 0</span><span class="chip" id="g2Num">1 / 15</span></div>
+ <div id="g2Box"></div>
+</div></section>
+
+<!-- 게임3 거꾸로 추리 -->
+<section class="screen" id="g3"><div class="wrapmax" style="max-width:900px">
+ <h2>🔍 미니게임 3 · 거꾸로 압력 탐정</h2>
+ <p class="lead">이번엔 거꾸로! 부피가 변한 모습을 보고 압력이 어떻게 됐는지 추리해요.</p>
+ <div class="hud"><span class="chip" id="g3Score">점수 0</span><span class="chip" id="g3Num">1 / 8</span></div>
+ <div id="g3Box"></div>
+</div></section>
+
+<!-- 게임4 짝 맞추기 -->
+<section class="screen" id="g4"><div class="wrapmax">
+ <h2>🃏 미니게임 4 · 원인과 결과 짝 맞추기</h2>
+ <p class="lead">원인 카드(무엇을 했나)와 결과 카드(어떻게 됐나)를 짝지어요. 적게 뒤집을수록 별이 많아요!</p>
+ <div class="hud"><span class="chip" id="g4Try">뒤집기 0</span><span class="chip" id="g4Pair">짝 0 / 6</span></div>
+ <div class="mem" id="g4Board"></div>
+</div></section>
+
+<!-- 최종 퀴즈 -->
+<section class="screen" id="quiz"><div class="wrapmax" style="max-width:860px">
+ <h2>🏆 압력 박사 최종 평가</h2>
+ <p class="lead">학생 평가 활동지 문제와 도전 문제 10개! 8개 이상 맞히면 인증서를 받아요.</p>
+ <div class="hud"><span class="chip" id="qzNum">1 / 10</span><span class="chip" id="qzScore">맞힌 개수 0</span></div>
+ <div id="qzBox"></div>
+</div></section>
+
+<!-- 인증서 -->
+<section class="screen" id="certS"><div class="wrapmax">
+ <div class="cert" id="certBox"></div>
+</div></section>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* ========== 기본 ========== */
+const $=s=>document.querySelector(s);
+const S={stars:{},snd:true};
+try{const j=JSON.parse(localStorage.getItem('pressureLab')||'{}');Object.assign(S,j);}catch(e){}
+function save(){try{localStorage.setItem('pressureLab',JSON.stringify(S))}catch(e){}}
+function totalStars(){return Object.values(S.stars).reduce((a,b)=>a+b,0)}
+function setStar(k,n){if((S.stars[k]||0)<n){S.stars[k]=n;save();}$('#starChip').textContent='⭐ '+totalStars();}
+$('#starChip').textContent='⭐ '+totalStars();
+let AC=null;
+function beep(type){ if(!S.snd)return; try{ if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+ const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+ const map={ok:[660,990,.18],no:[220,160,.22],tap:[520,520,.05],win:[523,1046,.4],pop:[300,700,.12]};const m=map[type]||map.tap;
+ o.type=type==='no'?'square':'sine';o.frequency.setValueAtTime(m[0],t);o.frequency.exponentialRampToValueAtTime(m[1],t+m[2]);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='no'?.05:.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+m[2]);
+ o.start(t);o.stop(t+m[2]+.02);}catch(e){} }
+$('#sndBtn').textContent=S.snd?'🔊':'🔇';
+$('#sndBtn').onclick=()=>{S.snd=!S.snd;save();$('#sndBtn').textContent=S.snd?'🔊':'🔇';};
+let tt;function toast(m,ms=1600){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms);}
+function modal(html,btns){$('#mbox').innerHTML=html+'<div class="btns" style="justify-content:center;margin-top:16px">'+btns.map((b,i)=>`<button class="big ${b[1]}" data-i="${i}">${b[0]}</button>`).join('')+'</div>';
+ $('#modal').classList.add('on');$('#mbox').querySelectorAll('button[data-i]').forEach(el=>el.onclick=()=>{$('#modal').classList.remove('on');const f=btns[+el.dataset.i][2];f&&f();});}
+function fly(e,txt){const d=document.createElement('div');d.className='fly';d.textContent=txt;const r=(e&&e.getBoundingClientRect)?e.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};d.style.left=(r.left+r.width/2-14)+'px';d.style.top=r.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000);}
+let cleanup=[];
+function go(id){cleanup.forEach(f=>f());cleanup=[];document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on');$('#'+id).scrollTop=0;if(INIT[id])INIT[id]();}
+$('#homeBtn').onclick=()=>go('home');
+
+/* ========== 그림 ========== */
+let UID=0;
+const ART={
+ syringe(o){ // o:{gas:길이(px), cap:bool, r:풍선반지름, hand:'push'|'pull'|null}
+  const u=++UID;const bx=70,bw=440,by=60,bh=120,cy=by+bh/2,px=bx+o.gas;const r=o.r,ry=Math.min(r,bh/2-6);const cx=Math.max(bx+r*1.05+6,Math.min(px-r*1.05-6,bx+o.gas/2+4));
+  let s=`<svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="bg1_${u}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".55" stop-color="#ff4f7b"/><stop offset="1" stop-color="#c2185b"/></radialGradient>
+  <linearGradient id="gl_${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#d4ecfb"/></linearGradient></defs>`;
+  s+= o.cap? `<g><rect x="${bx-40}" y="${cy-20}" width="24" height="40" rx="6" fill="#d32f2f"/><rect x="${bx-18}" y="${cy-13}" width="20" height="26" fill="#ef9a9a"/></g>`
+           : `<rect x="${bx-18}" y="${cy-13}" width="20" height="26" fill="#cfd8dc" stroke="#607d8b" stroke-width="3"/><g id="capOff"><rect x="18" y="200" width="40" height="26" rx="6" fill="#d32f2f"/><text x="38" y="245" font-size="15" font-weight="900" text-anchor="middle" fill="#d32f2f">마개</text></g>`;
+  s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="url(#gl_${u})" stroke="#5c7f99" stroke-width="5"/>
+  <rect x="${bx+bw-6}" y="${by-18}" width="16" height="${bh+36}" rx="5" fill="#90a4ae"/>`;
+  for(let i=0;i<12;i++){const x=bx+20+i*36;if(x<bx+bw-15)s+=`<line x1="${x}" y1="${by+6}" x2="${x}" y2="${by+(i%2?22:32)}" stroke="#7fa6c0" stroke-width="2.5"/>`;}
+  if(!o.cap && o.leak) for(let i=0;i<5;i++) s+=`<circle cx="${bx-30-i*14-(o.leak*20)%14}" cy="${cy+Math.sin(i*2+o.leak)*12}" r="${5-i*0.6}" fill="#90caf9" opacity="${0.9-i*0.15}"/>`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r*1.05}" ry="${ry}" fill="url(#bg1_${u})" stroke="#9c1446" stroke-width="3"/>
+  <ellipse cx="${cx-r*.4}" cy="${cy-ry*.45}" rx="${r*.22}" ry="${r*.12}" fill="#fff" opacity=".7"/><path d="M${cx+r*1.03} ${cy} l12 -7 v14z" fill="#c2185b"/>`;
+  s+=`<rect x="${px}" y="${by+4}" width="22" height="${bh-8}" rx="4" fill="#263238"/>
+  <rect x="${px+22}" y="${cy-9}" width="270" height="18" fill="#b0bec5" stroke="#78909c" stroke-width="2"/>
+  <g id="handle"><rect x="${px+290}" y="${cy-60}" width="26" height="120" rx="8" fill="#5c6bc0"/><text x="${px+303}" y="${cy+90}" font-size="15" font-weight="900" text-anchor="middle" fill="#5c6bc0">⟵ 끌기 ⟶</text></g>`;
+  if(o.hand==='push') s+=`<text x="${px+340}" y="${cy+14}" font-size="44">✋</text>`;
+  if(o.hand==='pull') s+=`<text x="${px+330}" y="${cy+14}" font-size="44">🤏</text>`;
+  return s+`</svg>`;},
+ dropper(o){ // o:{water:0~1, plug, sq:0~1}
+  const u=++UID;const R=78-o.sq*10, cx=200, cy=130; const airFrac=0.42*(1-o.sq*0.5); // 공기 비율
+  const waterTop=cy-R+ (2*R)*(o.water? airFrac:1);
+  return `<svg viewBox="0 0 400 470" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="dcp_${u}"><ellipse cx="${cx}" cy="${cy}" rx="${R-5}" ry="${78-5}"/></clipPath></defs>
+  ${o.water?`<rect x="150" y="330" width="100" height="120" rx="12" fill="#bbdefb" opacity="${o.plug?0.3:0.9}"/>`:''}
+  <path d="M182 200 L182 410 Q200 436 218 410 L218 200Z" fill="#e3f2fd" stroke="#64b5f6" stroke-width="5"/>
+  ${o.water?`<path d="M186 205 L186 408 Q200 428 214 408 L214 205Z" fill="#29b6f6"/>`:''}
+  <ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="78" fill="#e3f2fd" stroke="#64b5f6" stroke-width="6"/>
+  ${o.water?`<rect x="100" y="${waterTop}" width="200" height="300" fill="#29b6f6" clip-path="url(#dcp_${u})"/>`:''}
+  ${o.water?`<text x="${cx}" y="${(cy-78+waterTop)/2+10}" font-size="24" font-weight="900" fill="#0d47a1" text-anchor="middle">공기</text><text x="${cx}" y="${cy+50}" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">물</text>`:`<text x="${cx}" y="${cy+8}" font-size="24" font-weight="900" fill="#0d47a1" text-anchor="middle">공기</text>`}
+  ${o.plug?`<text x="168" y="460" font-size="50">☝</text>`:''}
+  ${o.sq>0.05?`<text x="${cx-R-62}" y="${cy+18}" font-size="50">👉</text><text x="${cx+R+8}" y="${cy+18}" font-size="50">👈</text>`:''}
+  </svg>`;},
+ ball(f){ // f 0~1
+  const u=++UID;const rx=120+f*40, ry=120-f*45, base=330, cy=base-ry;
+  return `<svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="gb_${u}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#b9f6ca"/><stop offset=".6" stop-color="#26a69a"/><stop offset="1" stop-color="#00695c"/></radialGradient></defs>
+  <rect x="0" y="${base}" width="600" height="50" fill="#d7ccc8"/>
+  <ellipse cx="300" cy="${base+4}" rx="${rx+16}" ry="12" fill="#000" opacity=".15"/>
+  <ellipse cx="300" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#gb_${u})" stroke="#004d40" stroke-width="5"/>
+  <ellipse cx="${300-rx*.4}" cy="${cy-ry*.5}" rx="28" ry="14" fill="#fff" opacity=".55"/>
+  ${f>0.02?`<g transform="translate(300 ${cy-ry})"><rect x="-70" y="-40" width="140" height="36" rx="10" fill="#5d4037"/><text x="0" y="-15" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">👟👟 누르는 힘</text>
+   ${[...Array(Math.ceil(f*4))].map((_,i)=>`<path d="M${-45+i*30} -70 v20" stroke="#e53935" stroke-width="7"/><path d="M${-55+i*30} -54 l10 12 l10 -12z" fill="#e53935"/>`).join('')}</g>`:''}
+  <text x="300" y="${cy+8}" font-size="22" font-weight="900" fill="#fff" text-anchor="middle" opacity=".9">공기</text>
+  </svg>`;},
+ sky(a){ // a 0~1 altitude
+  const sky=`hsl(${205},${70}%,${80-a*45}%)`;const py=250-a*170;const pf=1+a*0.3;
+  return `<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="420" fill="${sky}"/>
+  ${a>0.6?[...Array(14)].map((_,i)=>`<circle cx="${(i*137)%800}" cy="${(i*53)%160+10}" r="2" fill="#fff" opacity="${(a-0.6)*2}"/>`).join(''):''}
+  <g opacity="${1-a*0.4}">${[[100,330-a*300],[520,290-a*300],[680,360-a*300]].map(([x,y])=>`<g transform="translate(${x} ${y+a*420})"><ellipse rx="70" ry="24" fill="#fff"/><ellipse cx="40" cy="-14" rx="40" ry="22" fill="#fff"/></g>`).join('')}</g>
+  <rect y="${370+a*80}" width="800" height="60" fill="#8bc34a"/><rect y="${360+a*80}" width="800" height="14" fill="#9e9e9e"/>
+  <g transform="translate(60 ${py})">
+   <path d="M20 95 Q40 70 90 70 L290 70 Q340 72 345 95 Q340 118 290 120 L90 120 Q40 120 20 95Z" fill="#eceff1" stroke="#546e7a" stroke-width="4"/>
+   <path d="M150 75 L210 10 L240 10 L210 75Z" fill="#1e88e5"/><path d="M150 115 L210 175 L240 175 L210 115Z" fill="#1e88e5"/><path d="M290 72 L330 25 L350 25 L330 80Z" fill="#1e88e5"/>
+   ${[0,1,2,3,4,5,6].map(i=>`<circle cx="${80+i*30}" cy="88" r="7" fill="#90caf9" stroke="#546e7a" stroke-width="2"/>`).join('')}
+  </g>
+  <!-- 확대 창 -->
+  <g transform="translate(470 40)"><rect width="300" height="230" rx="20" fill="#fff" stroke="#7e57c2" stroke-width="5"/>
+   <text x="150" y="30" font-size="19" font-weight="900" fill="#7e57c2" text-anchor="middle">🔍 비행기 안</text>
+   <g transform="translate(95 120) scale(${0.8+a*0.3})"><path d="M-40 -8 A40 40 0 1 0 40 -8" fill="none" stroke="#4527a0" stroke-width="${30+a*14}" stroke-linecap="round"/><path d="M-40 -8 A40 40 0 1 0 40 -8" fill="none" stroke="#7e57c2" stroke-width="${24+a*14}" stroke-linecap="round"/></g>
+   <text x="95" y="218" font-size="15" font-weight="800" fill="#4527a0" text-anchor="middle">공기베개</text>
+   <g transform="translate(225 125) scale(${1+a*0.15} 1)"><path d="M-30 -55 L30 -55 Q${36+a*16} 0 30 55 L-30 55 Q${-36-a*16} 0 -30 -55Z" fill="#ffca28" stroke="#ff8f00" stroke-width="4"/><ellipse rx="${20+a*6}" ry="${14+a*4}" fill="#ef5350"/><text y="6" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">과자</text></g>
+   <text x="225" y="218" font-size="15" font-weight="800" fill="#ff8f00" text-anchor="middle">과자 봉지</text>
+  </g></svg>`;}
+};
+const ICON={ // 퀴즈용 작은 그림
+ syr:(p)=>ART.syringe({gas:260-p*120,cap:true,r:50*Math.pow((260-p*120)/260,0.9)}),
+ ball:(f)=>ART.ball(f), drop:(q)=>ART.dropper({water:1,plug:1,sq:q}), sky:(a)=>ART.sky(a)
+};
+$('#heroArt').innerHTML='<div style="background:#fff;border-radius:22px;padding:6px">'+ICON.syr(0.6)+'</div>';
+
+/* ========== 홈 카드 ========== */
+const CARDS={lab:[['lab1','💉','실험실 1','주사기 속 고무풍선 누르기·떼기·당기기','#FF4F7B',1],['lab2','💧','실험실 2','스포이트로 공기 부피 확인','#26A69A',1],['lab3','🟢','실험실 3','짐 볼·운동 기구 밟기','#7E57C2',1],['lab4','✈','실험실 4','하늘 위 공기베개·과자 봉지','#29B6F6',1]],
+ game:[['g1','🎯','풍선 크기 맞추기','누르고 떼며 풍선을 고리에 맞춰요','#FF8F00',3],['g2','⚡','부피 판정 스피드','줄어든다? 늘어난다? 6초 판정','#FF4F7B',3],['g3','🔍','거꾸로 압력 탐정','모습을 보고 압력을 추리','#7E57C2',3],['g4','🃏','원인·결과 짝 맞추기','기억력 카드 게임','#26A69A',3]],
+ fin:[['quiz','🏆','압력 박사 최종 평가','10문제 · 인증서 받기','#1B1F4B',3]]};
+function renderHome(){const mk=(arr,el)=>{el.innerHTML=arr.map(([id,ic,t,d,col,max])=>{const n=S.stars[id]||0;return `<button class="card" data-go="${id}"><span class="badge" style="background:${col}">${n>=max?'완료!':'도전'}</span><div class="ic">${ic}</div><div class="t">${t}</div><div class="d">${d}</div><div class="st">${'⭐'.repeat(n)}${'☆'.repeat(Math.max(0,max-n))}</div></button>`}).join('');
+ el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{beep('tap');go(b.dataset.go)});};
+ mk(CARDS.lab,$('#labGrid'));mk(CARDS.game,$('#gameGrid'));mk(CARDS.fin,$('#finalGrid'));}
+const INIT={home:renderHome};
+renderHome();
+
+/* ========== 미션/기록 공통 ========== */
+function Mission(listEl,recEl,steps,recs,starKey,doneMsg){
+ const m={i:0}; recEl.innerHTML='';
+ m.draw=()=>{listEl.innerHTML=steps.map((s,k)=>`<li class="${k<m.i?'done':k===m.i?'now':''}"><span class="n">${k<m.i?'✔':k+1}</span><span>${s}</span></li>`).join('');};
+ m.is=k=>m.i===k;
+ m.next=(k)=>{ if(m.i!==k)return; m.i++;beep('ok');toast('✔ 미션 성공!');m.draw(); if(m.i===steps.length) showRec(); };
+ function showRec(){ let j=0; recEl.innerHTML='';
+  const one=()=>{ if(j>=recs.length){ recEl.insertAdjacentHTML('beforeend',`<div class="concept">${doneMsg}</div>`); setStar(starKey,1); beep('win');
+    setTimeout(()=>modal(`<div class="em">🏅</div><h3>실험 완료!</h3><p>${doneMsg}</p>`,[['다른 실험하러 가기','pink',()=>go('home')],['여기 더 있기','grey']]),600); return;}
+   const [q,opts,ans,why]=recs[j]; const d=document.createElement('div');d.className='rec';
+   d.innerHTML=`<div class="q">📝 ${q}</div><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`;recEl.appendChild(d);
+   d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(d.dataset.done)return; if(+b.dataset.k===ans){b.classList.add('ok');d.dataset.done=1;beep('ok');d.insertAdjacentHTML('beforeend',`<div class="hint">👍 ${why}</div>`);j++;setTimeout(one,500);} else {b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep('no');toast('다시 관찰해 볼까요?');}});
+  }; one(); }
+ m.draw(); return m;}
+
+/* ========== 실험실 1 ========== */
+INIT.lab1=()=>{
+ const st=$('#syrStage'); const REST=260, MIN=120, MAX=360;
+ let gas=REST, cap=false, held=null, drag=false, leak=0, pushedNoCap=false, minR=99, released=false;
+ const m=Mission($('#lab1Steps'),$('#lab1Rec'),[
+  '마개 없이 피스톤을 눌러 보세요. 풍선이 어떻게 되나요?',
+  '🔴 마개 막기 버튼으로 주사기 입구를 막아요.',
+  '피스톤을 꾹 눌러 풍선을 아주 작게 만들어요.',
+  '누른 손을 떼요. 풍선은?',
+  '더하기: 피스톤을 살살 당겨 풍선을 처음보다 크게!'],
+ [['피스톤을 손으로 누를 때 고무풍선이…',['작아진다','변하지 않는다','커진다'],0,'눌러서 압력이 높아지면 풍선 속 공기의 부피가 줄어들어요.'],
+  ['피스톤을 누른 손을 뗄 때 고무풍선이 다시…',['작아진다','변하지 않는다','커진다'],2,'손을 떼면 압력이 낮아져 부피가 늘어나요.'],
+  ['마개를 막지 않고 누르면 풍선 크기가 거의 변하지 않은 까닭은?',['풍선 색 때문','공기가 입구로 빠져나가 압력이 높아지지 않아서','피스톤이 무거워서'],1,'그래서 실험할 때 마개로 입구를 꼭 막아야 해요!']],
+ 'lab1','압력이 높아지면 기체의 부피는 <b>줄어들고</b>, 압력이 낮아지면 기체의 부피는 <b>늘어나요</b>.');
+ function P(){return cap? REST/gas : 1;}
+ function draw(){ const p=P(); const r=50*Math.pow(1/p,0.75); const hand=held==='push'?'push':held==='pull'?'pull':null;
+  st.innerHTML=ART.syringe({gas,cap,r,hand,leak:(!cap&&held==='push')?leak:0});
+  const pp=Math.min(100,Math.max(0,(p-0.5)/1.7*100)); $('#pBar').style.width=pp+'%';$('#pBar').style.background=p>1.15?'#FF4F7B':p<0.87?'#29B6F6':'#FFD54F';
+  $('#pTxt').textContent=p>1.15?'높아짐 ↑':p<0.87?'낮아짐 ↓':'보통';
+  const v=1/p; $('#vBar').style.width=Math.min(100,v/1.6*100)+'%';$('#vBar').style.background=v<0.87?'#FF4F7B':v>1.15?'#29B6F6':'#26A69A';
+  $('#vTxt').textContent=v<0.87?'줄어듦':v>1.15?'늘어남':'처음';
+  $('#capBtn').textContent=cap?'🔓 마개 빼기':'🔴 마개 막기';
+  const h=st.querySelector('#handle'); if(h){h.style.cursor='grab';}
+  const co=st.querySelector('#capOff'); if(co){co.style.cursor='pointer';co.onclick=toggleCap;}
+ }
+ function toggleCap(){ if(gas!==REST && !cap){gas=REST;} cap=!cap; beep('pop'); if(cap){toast('주사기 입구를 마개로 막았어요!'); if(m.is(1))m.next(1); else if(m.i===0) toast('먼저 마개 없이 눌러 보는 미션부터 해 봐요!');} draw();}
+ $('#capBtn').onclick=()=>{ if(m.i===0&&!cap){toast('1번 미션: 마개 없이 먼저 눌러 봐요!');return;} toggleCap();};
+ let raf; function loop(){
+  if(held==='push') gas=Math.max(MIN,gas-(cap?3.2:3.2));
+  else if(held==='pull') gas=Math.min(MAX,gas+1.6);
+  else if(!drag){ // 손을 떼면 원래로 돌아감
+    if(cap){ gas+= (REST-gas)*0.12; if(Math.abs(gas-REST)<0.5)gas=REST; } }
+  if(!cap&&held==='push'){leak+=0.3;}
+  // 미션 판정
+  const p=P();
+  if(m.is(0)&&!cap&&gas<180){ pushedNoCap=true; }
+  if(m.is(0)&&pushedNoCap&&!held&&!drag){ m.next(0); toast('풍선 크기가 거의 그대로! 공기가 입구로 빠져나갔어요 💨',2600); }
+  if(m.is(2)&&cap&&p>1.8){ m.next(2); }
+  if(m.is(3)&&cap&&!held&&!drag&&Math.abs(gas-REST)<3&&released){ m.next(3); }
+  if(m.is(4)&&cap&&p<0.8){ m.next(4); }
+  if(!cap && !held && !drag && gas!==REST){ /* 마개 없음: 피스톤 제자리에 남음 */ }
+  draw(); raf=requestAnimationFrame(loop);}
+ raf=requestAnimationFrame(loop);
+ const hold=(btn,kind)=>{const down=e=>{e.preventDefault();held=kind;btn.classList.add('down');if(kind==='push'&&m.is(3))released=false;};const up=()=>{if(held===kind){held=null;btn.classList.remove('down');if(kind==='push')released=true;}};
+  btn.onpointerdown=down;btn.onpointerup=up;btn.onpointerleave=up;btn.onpointercancel=up;};
+ hold($('#pushBtn'),'push');hold($('#pullBtn'),'pull');
+ // 손잡이 드래그
+ let sx,sg; st.onpointerdown=e=>{const r=st.getBoundingClientRect();const scale=900/r.width;const x=(e.clientX-r.left)*scale;const hx=70+gas+303; if(Math.abs(x-hx)<70){drag=true;sx=x;sg=gas;st.setPointerCapture(e.pointerId);}};
+ st.onpointermove=e=>{if(!drag)return;const r=st.getBoundingClientRect();const x=(e.clientX-r.left)*900/r.width;gas=Math.max(MIN,Math.min(MAX,sg+(x-sx)));if(gas<sg-5)held=null;};
+ st.onpointerup=st.onpointercancel=()=>{if(drag){drag=false;released=true;}};
+ draw(); cleanup.push(()=>cancelAnimationFrame(raf));
+};
+
+/* ========== 실험실 2 ========== */
+INIT.lab2=()=>{
+ let water=0,plug=0,sq=0,held=false,raf,squeezed=false;
+ const m=Mission($('#lab2Steps'),$('#lab2Rec'),['동그란 부분에 공간을 조금 남기고 물을 채워요.','스포이트 입구를 손으로 막아요.','동그란 부분을 손가락으로 꾹 눌러요.','누른 손가락을 떼요.'],
+ [['동그란 부분을 누를 때 공기의 부피가…',['줄어든다','변하지 않는다','늘어난다'],0,'손가락으로 눌러 압력이 높아지면 공기의 부피가 줄어들어요.'],
+  ['누른 손가락을 뗄 때 공기의 부피가…',['줄어든다','변하지 않는다','늘어난다'],2,'압력이 낮아지면 공기의 부피가 다시 늘어나요.']],
+ 'lab2','스포이트에서도 <b>압력↑ → 공기 부피↓</b>, <b>압력↓ → 공기 부피↑</b> 이었어요!');
+ const draw=()=>{$('#dropStage').innerHTML=ART.dropper({water,plug,sq});$('#dvBar').style.width=(water?(1-sq*0.5)*80:100)+'%';};
+ $('#fillBtn').onclick=()=>{ if(water)return; water=1;beep('pop');m.next(0);draw();};
+ $('#plugBtn').onclick=()=>{ if(!water){toast('먼저 물을 채워요!');return;} plug=1;beep('pop');m.next(1);$('#squeezeBtn').disabled=false;draw();};
+ const b=$('#squeezeBtn');b.disabled=!plug;
+ b.onpointerdown=e=>{e.preventDefault();if(!plug)return;held=true;b.classList.add('down');};
+ const up=()=>{if(held){held=false;b.classList.remove('down');}};b.onpointerup=up;b.onpointerleave=up;b.onpointercancel=up;
+ const loop=()=>{ sq+= held? (1-sq)*0.15 : -sq*0.15; if(sq<0.01)sq=0; if(sq>0.9&&m.is(2)){m.next(2);squeezed=true;} if(m.is(3)&&squeezed&&sq<0.05)m.next(3); draw(); raf=requestAnimationFrame(loop);};
+ raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));
+};
+
+/* ========== 실험실 3 ========== */
+INIT.lab3=()=>{
+ let f=0,target=0,raf,peak=false;
+ const m=Mission($('#lab3Steps'),$('#lab3Rec'),['누르는 힘 막대를 끝까지 올리거나 🦶 두 발로 밟기!','두 발을 떼어 짐 볼을 관찰해요.'],
+ [['짐 볼을 밟았을 때 짐 볼 안 공기의 부피는?',['줄어든다','변하지 않는다','늘어난다'],0,'짐 볼에 가하는 압력이 높아져 부피가 줄어들어 찌그러져요.'],
+  ['짐 볼이 찌그러진 까닭은 짐 볼에 가하는 ( ㉠ )이 높아져 짐 볼 안 공기의 ( ㉡ )가 줄어들기 때문이다.',['㉠ 부피 ㉡ 압력','㉠ 압력 ㉡ 부피','㉠ 색깔 ㉡ 무게'],1,'㉠ 압력, ㉡ 부피 (학생 평가 활동지 2번)'],
+  ['두 발을 떼었을 때 운동 기구가 다시 부푸는 까닭은?',['압력이 높아져 부피가 줄어서','압력이 낮아져 부피가 늘어나서','공기가 새로 들어와서'],1,'발을 떼면 압력이 낮아져 기체의 부피가 늘어나요.']],
+ 'lab3','운동 기구를 밟으면 <b>압력이 높아져</b> 부피가 줄고, 발을 떼면 <b>압력이 낮아져</b> 다시 부풀어요.');
+ const r=$('#ballRange'); r.value=0; r.oninput=()=>{target=r.value/100;};
+ $('#stepOn').onclick=()=>{target=1;r.value=100;beep('pop');};$('#stepOff').onclick=()=>{target=0;r.value=0;beep('pop');};
+ const loop=()=>{ f+=(target-f)*0.12; if(f>0.92&&m.is(0)){m.next(0);peak=true;} if(peak&&f<0.05&&m.is(1))m.next(1);
+  $('#ballStage').innerHTML=ART.ball(f); $('#bpBar').style.width=(20+f*80)+'%'; $('#bvBar').style.width=(100-f*55)+'%'; raf=requestAnimationFrame(loop);};
+ raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));
+};
+
+/* ========== 실험실 4 ========== */
+INIT.lab4=()=>{
+ let a=0,target=0,raf,up=false;
+ const m=Mission($('#lab4Steps'),$('#lab4Rec'),['🛫 이륙해서 하늘 높이(막대 끝까지) 올라가요.','공기베개와 과자 봉지를 관찰했으면 🛬 착륙!'],
+ [['하늘 높이 올라갔을 때 공기베개는?',['찌그러진다','변하지 않는다','부풀어 오른다'],2,'땅에 있을 때보다 부풀어 올라요.'],
+  ['그 까닭으로 알맞은 것은?',['비행기 안 압력이 높아져 공기베개 안 기체의 부피가 줄어서','비행기 안 압력이 낮아져 공기베개 안 기체의 부피가 늘어나서','하늘이 추워서'],1,'과학 75쪽 사고력 문제의 정답이에요!'],
+  ['땅으로 내려오면 부풀었던 과자 봉지는?',['더 부푼다','원래대로 돌아온다','터진다'],1,'압력이 다시 높아져 부피가 줄어들어 원래대로 돌아와요.']],
+ 'lab4','하늘에서는 압력이 <b>낮아서</b> 공기베개·과자 봉지 안 기체의 부피가 <b>늘어나</b> 부풀어요.');
+ const r=$('#altRange');r.value=0;r.oninput=()=>{target=r.value/100;};
+ $('#takeoff').onclick=()=>{target=1;r.value=100;beep('pop');};$('#landing').onclick=()=>{target=0;r.value=0;beep('pop');};
+ const loop=()=>{a+=(target-a)*0.03; if(Math.abs(a-target)<0.002)a=target;
+  if(a>0.95&&m.is(0)){m.next(0);up=true;} if(up&&a<0.03&&m.is(1))m.next(1);
+  $('#skyStage').innerHTML=ART.sky(a); $('#apBar').style.width=(100-a*60)+'%'; $('#altTxt').textContent=a<0.05?'땅':a>0.9?'아주 높이':'하늘';
+  raf=requestAnimationFrame(loop);};
+ raf=requestAnimationFrame(loop);cleanup.push(()=>cancelAnimationFrame(raf));
+};
+
+/* ========== 게임1 풍선 크기 맞추기 ========== */
+INIT.g1=()=>{
+ const st=$('#g1Stage');let gas=260,held=false,run=false,t=40,score=0,tg=0.8,tgGoal=0.8,raf,last=0,nextChange=0;
+ const best=()=>S.g1best||0; $('#g1Best').textContent='최고 '+best();
+ function draw(){ const p=260/gas;const r=50*Math.pow(1/p,0.75); let svg=ART.syringe({gas,cap:true,r,hand:held?'push':null});
+  const tr=50*Math.pow(tg,0.75); const cx=70+Math.max(r*1.05+6,Math.min(gas-r*1.05-6,gas/2+4));
+  const inBand=Math.abs(r-tr)<7;
+  svg=svg.replace('</svg>',`<ellipse cx="${cx}" cy="120" rx="${tr*1.05+7}" ry="${Math.min(tr+7,62)}" fill="none" stroke="${inBand?'#2ecc71':'#26A69A'}" stroke-width="${inBand?7:4}" stroke-dasharray="${inBand?'0':'10 6'}"/>${inBand&&run?'<text x="290" y="40" font-size="30" font-weight="900" fill="#2ecc71" text-anchor="middle">딱 맞아! +점수</text>':''}</svg>`);
+  st.innerHTML=svg; return inBand;}
+ function loop(ts){ if(!last)last=ts;const dt=Math.min(0.05,(ts-last)/1000);last=ts;
+  if(held) gas=Math.max(120,gas-170*dt); else gas+=(260-gas)*Math.min(1,dt*4);
+  if(run){ t-=dt; if(ts>nextChange){tgGoal=0.45+Math.random()*0.5;nextChange=ts+2200+Math.random()*1500;} tg+=(tgGoal-tg)*dt*2;
+   const ok=draw(); if(ok){score+=25*dt;} $('#g1Time').textContent='⏱ '+Math.ceil(t);$('#g1Score').textContent='점수 '+Math.floor(score);
+   if(t<=0){run=false;end();} } else draw();
+  raf=requestAnimationFrame(loop);}
+ function end(){const sc=Math.floor(score);if(sc>best()){S.g1best=sc;save();}const stars=sc>=600?3:sc>=400?2:sc>=150?1:0;if(stars)setStar('g1',stars);beep('win');
+  modal(`<div class="em">🎯</div><h3>${sc}점!</h3><p>${'⭐'.repeat(stars)||'다시 도전!'}<br>누르면 압력↑ 부피↓, 떼면 압력↓ 부피↑ 를 손으로 익혔어요.</p>`,[['다시 하기','pink',()=>go('g1')],['처음 화면','navy',()=>go('home')]]);}
+ $('#g1Start').onclick=()=>{if(run)return;run=true;t=40;score=0;beep('ok');};
+ const hb=$('#g1Hold');const dn=e=>{e.preventDefault();held=true;hb.classList.add('down');};const upf=()=>{held=false;hb.classList.remove('down');};
+ hb.onpointerdown=dn;hb.onpointerup=upf;hb.onpointerleave=upf;hb.onpointercancel=upf;st.onpointerdown=dn;st.onpointerup=upf;st.onpointerleave=upf;st.onpointercancel=upf;
+ raf=requestAnimationFrame(loop);cleanup.push(()=>{cancelAnimationFrame(raf);run=false;});
+};
+
+/* ========== 게임2 판정 ========== */
+const SIT=[ // [문장, 그림함수, 정답(0줄 1그대로 2늘), 해설]
+ ['마개로 막은 주사기의 피스톤을 꾹 눌렀어요. 풍선 안 공기는?',()=>ICON.syr(0),0,'압력↑ → 부피↓'],
+ ['꾹 누르던 피스톤에서 손을 뗐어요. 풍선 안 공기는?',()=>ICON.syr(1),2,'압력↓ → 부피↑'],
+ ['피스톤을 살살 당겼어요. 풍선 안 공기는?',()=>ICON.syr(0),2,'압력↓ → 부피↑'],
+ ['공기가 든 짐 볼 위에 털썩 앉았어요. 짐 볼 안 공기는?',()=>ICON.ball(0),0,'압력↑ → 부피↓'],
+ ['짐 볼에서 일어났어요. 짐 볼 안 공기는?',()=>ICON.ball(1),2,'압력↓ → 부피↑'],
+ ['기체가 든 운동 기구를 두 발로 밟았어요. 기구 안 기체는?',()=>ICON.ball(0),0,'압력↑ → 부피↓'],
+ ['비행기가 하늘 높이 올라갔어요. 공기베개 안 공기는?',()=>ICON.sky(0),2,'하늘은 압력이 낮아요 → 부피↑'],
+ ['하늘에 있던 비행기가 땅에 내려왔어요. 과자 봉지 안 공기는?',()=>ICON.sky(1),0,'압력↑ → 부피↓'],
+ ['입구를 막은 스포이트의 동그란 부분을 눌렀어요. 안의 공기는?',()=>ICON.drop(0),0,'압력↑ → 부피↓'],
+ ['스포이트를 누르던 손가락을 뗐어요. 안의 공기는?',()=>ICON.drop(1),2,'압력↓ → 부피↑'],
+ ['풍선 색을 빨강에서 파랑으로 바꿨어요. 풍선 안 공기는?',()=>ICON.syr(0),1,'압력과 상관없어요 → 그대로'],
+ ['주사기를 책상 위에 가만히 두었어요. 풍선 안 공기는?',()=>ICON.syr(0),1,'압력이 그대로 → 부피 그대로'],
+ ['과자 봉지를 들고 높은 산꼭대기에 올라갔어요. 봉지 안 공기는?',()=>ICON.sky(0.5),2,'높은 곳은 압력이 낮아요 → 부피↑'],
+ ['고무풍선에 가하는 압력이 높아졌어요. 풍선 안 공기는?',()=>ICON.syr(0),0,'압력↑ → 부피↓'],
+ ['고무풍선에 가하는 압력이 낮아졌어요. 풍선 안 공기는?',()=>ICON.syr(0.8),2,'압력↓ → 부피↑'],
+ ['에어 매트 위에 친구 둘이 올라섰어요. 매트 안 공기는?',()=>ICON.ball(0),0,'압력↑ → 부피↓'],
+ ['짐 볼의 이름표를 떼었어요. 짐 볼 안 공기는?',()=>ICON.ball(0),1,'압력과 상관없어요 → 그대로'],
+ ['마개를 막고 피스톤을 아주 세게 더 눌렀어요. 풍선 안 공기는?',()=>ICON.syr(0.5),0,'압력이 더 높아짐 → 부피가 더 줄어요'],
+];
+INIT.g2=()=>{
+ const deck=SIT.slice().sort(()=>Math.random()-.5).slice(0,15);let i=0,life=3,score=0,combo=0,timer,left=6;
+ const L=['부피가 줄어든다','부피가 그대로','부피가 늘어난다'],COL=['pink','grey','cyan'];
+ function hud(){$('#g2Life').textContent='❤'.repeat(life)+'🤍'.repeat(3-life);$('#g2Score').textContent='점수 '+score;$('#g2Combo').textContent='콤보 '+combo;$('#g2Num').textContent=Math.min(i+1,15)+' / 15';}
+ function show(){ if(i>=deck.length||life<=0)return end(); const [q,pic]=deck[i];left=6;
+  $('#g2Box').innerHTML=`<div class="qcard"><div class="pic">${pic()}</div><div class="txt">${q}</div><div class="timer"><i id="g2t"></i></div>
+  <div class="ansrow">${L.map((l,k)=>`<button class="big ${COL[k]}" data-k="${k}">${l}</button>`).join('')}</div></div>`;
+  $('#g2Box').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pick(+b.dataset.k,b));hud();
+  clearInterval(timer);timer=setInterval(()=>{left-=0.1;const e=$('#g2t');if(e)e.style.width=(left/6*100)+'%';if(left<=0){clearInterval(timer);pick(-1);}},100);}
+ function pick(k,btn){clearInterval(timer);const [,,ans,why]=deck[i];
+  if(k===ans){combo++;const add=10+Math.round(left*2)+(combo>=3?5:0);score+=add;beep('ok');fly(btn,'+'+add);toast(`정답! ${why}${combo>=3?' 🔥콤보':''}`,1100);}
+  else{combo=0;life--;beep('no');toast(`${k<0?'시간 초과!':'아쉬워요!'} 정답: ${L[ans]}<br><span style="font-size:17px">${why}</span>`,1700);}
+  i++;hud();setTimeout(show,k===ans?1000:1800);}
+ function end(){const stars=score>=220?3:score>=150?2:score>=80?1:0;if(stars)setStar('g2',stars);beep('win');
+  modal(`<div class="em">⚡</div><h3>${score}점</h3><p>${'⭐'.repeat(stars)||'다시 도전!'}</p>`,[['다시 하기','pink',()=>go('g2')],['처음 화면','navy',()=>go('home')]]);}
+ score=0;show();cleanup.push(()=>clearInterval(timer));
+};
+
+/* ========== 게임3 거꾸로 ========== */
+const REV=[
+ ['주사기 속 고무풍선이 점점 작아졌어요.',()=>ICON.syr(1),0,'부피가 줄어들었으니 압력이 높아졌어요.'],
+ ['찌그러져 있던 고무풍선이 다시 커졌어요.',()=>ICON.syr(0),1,'부피가 늘어났으니 압력이 낮아졌어요.'],
+ ['비행기 안 공기베개가 빵빵하게 부풀었어요.',()=>ICON.sky(1),1,'부피↑ → 압력이 낮아졌어요.'],
+ ['짐 볼이 납작하게 찌그러졌어요.',()=>ICON.ball(1),0,'부피↓ → 압력이 높아졌어요.'],
+ ['스포이트 속 공기 칸이 줄고 물이 올라왔어요.',()=>ICON.drop(1),0,'부피↓ → 압력이 높아졌어요.'],
+ ['과자 봉지가 땅에 있을 때보다 부풀었어요.',()=>ICON.sky(0.7),1,'부피↑ → 압력이 낮아졌어요.'],
+ ['주사기 속 풍선이 처음보다 더 커졌어요. (당겼어요)',()=>ICON.syr(-0.6),1,'부피↑ → 압력이 낮아졌어요.'],
+ ['운동 기구가 다시 부풀어 올랐어요.',()=>ICON.ball(0),1,'부피↑ → 압력이 낮아졌어요.'],
+];
+INIT.g3=()=>{
+ const deck=REV.slice().sort(()=>Math.random()-.5);let i=0,score=0,tries=0;
+ function show(){ if(i>=deck.length)return end(); const [q,pic]=deck[i];tries=0;$('#g3Num').textContent=(i+1)+' / '+deck.length;$('#g3Score').textContent='점수 '+score;
+  $('#g3Box').innerHTML=`<div class="qcard"><div class="pic">${pic()}</div><div class="txt">${q}</div><div style="font-size:22px;font-weight:900;color:#7E57C2">🔍 그렇다면 압력은?</div>
+  <div class="ansrow" style="grid-template-columns:1fr 1fr"><button class="big pink" data-k="0">압력이 높아졌다 ↑</button><button class="big cyan" data-k="1">압력이 낮아졌다 ↓</button></div><div id="g3why"></div></div>`;
+  $('#g3Box').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const ans=deck[i][2];
+   if(+b.dataset.k===ans){const add=tries?5:15;score+=add;beep('ok');fly(b,'+'+add);$('#g3why').innerHTML=`<div class="concept">✔ ${deck[i][3]}</div>`;$('#g3Box').querySelectorAll('[data-k]').forEach(x=>x.disabled=true);i++;setTimeout(show,1500);}
+   else{tries++;beep('no');b.classList.add('grey');toast('부피가 줄었나, 늘었나 먼저 살펴봐요!');}});}
+ function end(){const stars=score>=110?3:score>=80?2:score>=40?1:0;if(stars)setStar('g3',stars);beep('win');
+  modal(`<div class="em">🔍</div><h3>${score}점</h3><p>${'⭐'.repeat(stars)||'다시 도전!'}<br>부피↓ 이면 압력↑, 부피↑ 이면 압력↓!</p>`,[['다시 하기','pink',()=>go('g3')],['처음 화면','navy',()=>go('home')]]);}
+ show();
+};
+
+/* ========== 게임4 짝 맞추기 ========== */
+const PAIRS=[['피스톤을 꾹 누른다','풍선이 작아진다'],['누른 손을 뗀다','풍선이 다시 커진다'],['비행기가 하늘로','공기베개가 부푼다'],['짐 볼에 앉는다','짐 볼이 찌그러진다'],['스포이트를 누른다','공기 칸이 줄어든다'],['피스톤을 당긴다','풍선이 처음보다 커진다']];
+INIT.g4=()=>{
+ let cards=[];PAIRS.forEach((p,k)=>{cards.push({k,t:'🅰 '+p[0],c:0});cards.push({k,t:'🅱 '+p[1],c:1});});cards.sort(()=>Math.random()-.5);
+ let open=[],tries=0,pairs=0,lock=false;const bd=$('#g4Board');
+ bd.innerHTML=cards.map((c,i)=>`<button class="mcard" data-i="${i}"><span class="b">${c.c?'🎈':'💉'}</span><span class="f">${c.t}</span></button>`).join('');
+ const hud=()=>{$('#g4Try').textContent='뒤집기 '+tries;$('#g4Pair').textContent='짝 '+pairs+' / 6';};hud();
+ bd.querySelectorAll('.mcard').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(lock||el.classList.contains('open')||el.classList.contains('done'))return;
+  el.classList.add('open');beep('tap');open.push([i,el]);
+  if(open.length===2){tries++;hud();const [[a,ea],[b,eb]]=open;open=[];
+   if(cards[a].k===cards[b].k&&cards[a].c!==cards[b].c){ea.classList.add('done');eb.classList.add('done');pairs++;hud();beep('ok');toast('짝 성공! '+PAIRS[cards[a].k][0]+' → '+PAIRS[cards[a].k][1]);
+    if(pairs===6){const stars=tries<=10?3:tries<=15?2:1;setStar('g4',stars);setTimeout(()=>{beep('win');modal(`<div class="em">🃏</div><h3>${tries}번 만에 성공!</h3><p>${'⭐'.repeat(stars)}</p>`,[['다시 하기','pink',()=>go('g4')],['처음 화면','navy',()=>go('home')]]);},700);}}
+   else{lock=true;beep('no');setTimeout(()=>{ea.classList.remove('open');eb.classList.remove('open');lock=false;},900);}}});
+};
+
+/* ========== 최종 평가 ========== */
+const QZ=[
+ ['주사기에 공기가 든 고무풍선을 넣고 입구를 막은 뒤 피스톤을 손으로 눌러 보았습니다. 옳지 <u>않은</u> 것은?',['피스톤을 누르면 고무풍선이 작아진다.','피스톤에서 손을 떼면 고무풍선이 커진다.','피스톤을 눌러도 고무풍선의 크기가 변하지 않는다.','피스톤을 누르면 고무풍선에 가하는 압력이 높아진다.','피스톤에서 손을 떼면 고무풍선에 가하는 압력이 낮아진다.'],2,'피스톤을 누르면 압력이 높아져 풍선이 작아져요.'],
+ ['짐 볼이 찌그러진 까닭은 짐 볼에 가하는 ( ㉠ )이/가 높아져서 짐 볼 안 공기의 ( ㉡ )이/가 줄어들기 때문이다.',['㉠ 압력 ㉡ 부피','㉠ 부피 ㉡ 압력','㉠ 온도 ㉡ 색깔','㉠ 무게 ㉡ 모양'],0,'㉠ 압력, ㉡ 부피'],
+ ['땅에 있던 비행기가 하늘 높이 올라가면 비행기 안 압력이 낮아집니다. 공기베개는?',['찌그러진다','변하지 않는다','땅에 있을 때보다 부풀어 오른다','터진다'],2,'압력이 낮아져 기체의 부피가 늘어나요.'],
+ ['기체의 부피는 압력이 높아지면 (  ), 압력이 낮아지면 (  ).',['늘어나고 / 줄어듭니다','줄어들고 / 늘어납니다','변하지 않고 / 변하지 않습니다','줄어들고 / 줄어듭니다'],1,'과학 75쪽 핵심 문장!'],
+ ['"압력"의 뜻으로 알맞은 것은?',['기체의 무게','일정한 넓이에 작용하는 힘의 크기','물체의 온도','공간의 크기'],1,'압력은 일정한 넓이에 작용하는 힘의 크기예요.'],
+ ['"압력에 따른 기체의 부피 변화 관찰하기" 실험에서 주사기 입구를 마개로 막는 까닭은?',['풍선 색이 변하지 않게','주사기 안 공기가 빠져나가지 않게 해 압력이 높아지게','주사기가 가벼워지게','피스톤이 예뻐 보이게'],1,'막지 않으면 공기가 빠져나가 압력이 높아지지 않아요.'],
+ ['땅에 있던 비행기가 하늘 높이 올라가면 비행기 안 과자 봉지는 어떻게 될까요?',['쭈글쭈글해진다','부풀어 오른다. 압력이 낮아져 봉지 안 기체의 부피가 늘어나서','부풀어 오른다. 압력이 높아져서','변하지 않는다'],1,'보충·심화 활동지 심화 2번!'],
+ ['기체가 든 운동 기구를 두 발로 밟았다가 발을 떼었습니다. 발을 뗄 때의 설명으로 옳은 것은?',['압력이 높아져 기구가 찌그러진다','압력이 낮아져 기구 안 기체의 부피가 늘어나 다시 부푼다','기구 안 공기가 사라진다','아무 변화가 없다'],1,'두 발을 떼면 압력↓ 부피↑'],
+ ['입구를 막은 스포이트의 동그란 부분을 손가락으로 누를 때 일어나는 일은?',['공기의 부피가 늘어난다','공기의 부피가 줄어든다','물이 모두 사라진다','공기가 물로 바뀐다'],1,'손가락으로 누르면 압력↑ → 공기 부피↓'],
+ ['산꼭대기에서 뚜껑을 꼭 닫은 빈 페트병을 들고 산 아래로 내려왔습니다. 페트병은?',['부풀어 오른다','찌그러진다','변하지 않는다','뚜껑이 열린다'],1,'산 아래는 압력이 높아 공기의 부피가 줄어 찌그러져요.'],
+];
+INIT.quiz=()=>{
+ let i=0,ok=0,first=true;
+ function show(){ if(i>=QZ.length)return end(); const [q,opts]=QZ[i];first=true;$('#qzNum').textContent=(i+1)+' / '+QZ.length;$('#qzScore').textContent='맞힌 개수 '+ok;
+  $('#qzBox').innerHTML=`<div class="qcard" style="text-align:left"><div class="txt" style="font-size:clamp(19px,2.4vw,25px)">${i+1}. ${q}</div>${opts.map((o,k)=>`<button class="opt quizopt" data-k="${k}">${['①','②','③','④','⑤'][k]} ${o}</button>`).join('')}<div id="qzWhy"></div></div>`;
+  $('#qzBox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if($('#qzBox').dataset.lock==='1')return;const ans=QZ[i][2];
+   if(+b.dataset.k===ans){b.classList.add('ok');beep('ok');if(first)ok++;$('#qzBox').dataset.lock='1';$('#qzWhy').innerHTML=`<div class="concept">✔ ${QZ[i][3]}</div>`;setTimeout(()=>{$('#qzBox').dataset.lock='0';i++;show();},1600);}
+   else{b.classList.add('no');beep('no');first=false;toast('한 번 더 생각해 봐요! (이 문제는 점수 없음)');}});}
+ function end(){const stars=ok>=10?3:ok>=8?2:ok>=6?1:0;if(stars)setStar('quiz',stars);beep('win');
+  if(ok>=8){showCert(ok);} else modal(`<div class="em">📚</div><h3>${ok} / 10</h3><p>8개 이상이면 인증서! 실험실을 다시 돌아보고 도전해요.</p>`,[['다시 도전','pink',()=>go('quiz')],['처음 화면','navy',()=>go('home')]]);}
+ $('#qzBox').dataset.lock='0';show();
+};
+function showCert(ok){go('certS');const d=new Date();
+ $('#certBox').innerHTML=`<div style="font-size:60px">🏅</div><h3>압력 박사 인증서</h3><p style="font-size:19px">이름: <input class="nm" id="nm" placeholder="이름 쓰기"></p>
+ <p style="font-size:20px;line-height:1.6">위 연구원은 압력 연구소 최종 평가에서 <b>${ok}/10</b>을 맞혀<br><b>"압력이 높아지면 기체의 부피는 줄어들고,<br>압력이 낮아지면 기체의 부피는 늘어난다"</b><br>를 설명할 수 있음을 인증합니다.</p>
+ <p style="font-size:18px">모은 별: ⭐ ${totalStars()}개 · ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일</p><p style="font-size:20px;font-weight:900">압력 연구소장 🎈</p>
+ <div class="btns" style="justify-content:center"><button class="big navy" onclick="go('home')">처음 화면</button></div>`;
+ try{$('#nm').value=S.name||'';$('#nm').oninput=e=>{S.name=e.target.value;save();};}catch(e){}}
+</script>
+</body>
+</html>
